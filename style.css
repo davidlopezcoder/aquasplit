@@ -30,6 +30,22 @@ body {
   overflow: hidden;
   border-radius: 12px;
   box-shadow: 0 0 60px rgba(0, 0, 0, .9);
+  touch-action: manipulation;   /* celular: sin zoom al tocar dos veces */
+  user-select: none;            /* celular: no selecciona texto al tocar */
+  -webkit-user-select: none;
+}
+
+/* ===== Celular: el juego ocupa toda la pantalla ===== */
+@media (max-width: 500px) {
+  body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  #juego {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
 }
 
 /* Viñeta oscura en las orillas (look de película) */
@@ -371,11 +387,6 @@ body {
   border-radius: 14px;
   background: rgba(95, 211, 255, .1);
   border: 1px solid rgba(95, 211, 255, .3);
-}
-#consejo:not(:empty)::before {
-  content: '💧 Sabías que… ';
-  font-weight: 700;
-  color: #5fd3ff;
 }
 
 #texto {

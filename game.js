@@ -100,6 +100,10 @@ document.addEventListener('keydown', function (e) {
     else if (jugando ==false)empezar();
   }
 });
+// Celular: tocar la pantalla también aletea
+juego.addEventListener('pointerdown', function () {
+  if (jugando) aletear();
+});
 
 // === CREAR LOS TUBOS ===
 function crearTubos() {
