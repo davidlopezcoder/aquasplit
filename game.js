@@ -100,8 +100,16 @@ document.addEventListener('keydown', function (e) {
     else if (jugando ==false)empezar();
   }
 });
-// Celular: tocar la pantalla también aletea
-juego.addEventListener('pointerdown', function () {
+// Celular: tocar la pantalla aletea
+document.addEventListener('touchstart', function (e) {
+  if (jugando) {
+    e.preventDefault();   // evita que el navegador haga scroll o zoom con el toque
+    aletear();
+  }
+}, { passive: false });
+
+// Computadora: dar clic también aletea
+juego.addEventListener('mousedown', function () {
   if (jugando) aletear();
 });
 
