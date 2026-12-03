@@ -1,0 +1,407 @@
+/* =====================================================
+   FLAPPY DROP — Diseño (estilo Gota Jump)
+   Los dibujos de los paisajes están en la carpeta img/.
+   Las animaciones son solo del fondo, el suelo y los
+   tubos: tu JS no se entera de ellas.
+   ===================================================== */
+
+/* ===== Base ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(ellipse at center, #1b1b1b, #050505 70%);
+  font-family: 'Fredoka', sans-serif;
+  color: #f4f7fb;
+}
+
+/* ===== Caja del juego ===== */
+#juego {
+  position: relative;
+  width: 400px;
+  height: 600px;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 0 60px rgba(0, 0, 0, .9);
+}
+
+/* Viñeta oscura en las orillas (look de película) */
+#juego::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .7));
+}
+
+/* =====================================================
+   FONDO
+   .fondo         = cielo, luna/sol y horizonte (quietos)
+   .fondo::after  = árboles o edificios cercanos (se mueven)
+   .fondo::before = partículas: luciérnagas, lluvia o ceniza
+   ===================================================== */
+.fondo {
+  position: absolute;
+  inset: 0;
+}
+.fondo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 85px;
+  height: 380px;
+  background-repeat: repeat-x;
+  background-position: 0 bottom;
+  animation: pasar 18s linear infinite;
+}
+.fondo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* La capa cercana se recorre un "azulejo" de 600 px y vuelve a empezar */
+@keyframes pasar {
+  to { background-position-x: -600px; }
+}
+
+/* --- Nivel 1: El bosque --- */
+#juego[data-escena="1"] .fondo {
+  background:
+    linear-gradient(to top, rgba(150, 195, 160, .45), transparent 45%),                        /* neblina */
+    url('img/bosque-horizonte-oscuro.svg') -60px calc(100% - 80px) / 420px 220px repeat-x,
+    url('img/bosque-horizonte-claro.svg') 0 calc(100% - 130px) / 420px 220px repeat-x,
+    radial-gradient(circle at 72% 16%, #f3fbe8 0 22px, rgba(220, 255, 210, .3) 34px, transparent 110px),   /* luna */
+    linear-gradient(#07130f, #183a2e 35%, #4f7d63 62%, #8bb08f 80%);
+}
+#juego[data-escena="1"] .fondo::after {
+  background-image: url('img/bosque-arboles.svg');
+  background-size: 600px 380px;
+}
+#juego[data-escena="1"] .fondo::before {           /* luciérnagas */
+  background:
+    radial-gradient(circle, #e1ff8c 0 1.5px, rgba(200, 255, 120, .25) 3px, transparent 6px) 20px 40px / 170px 230px,
+    radial-gradient(circle, #e1ff8c 0 1px, rgba(200, 255, 120, .2) 3px, transparent 5px) 110px 150px / 210px 260px;
+  animation: luciernagas 10s linear infinite, parpadeo 2.6s ease-in-out infinite;
+}
+
+/* --- Nivel 2: La ciudad futurista --- */
+#juego[data-escena="2"] .fondo {
+  background:
+    linear-gradient(to top, rgba(255, 43, 214, .3), transparent 50%),                         /* brillo neón */
+    url('img/ciudad-lejos.svg') 0 calc(100% - 85px) / 480px 300px repeat-x,
+    radial-gradient(circle at 75% 15%, rgba(60, 243, 255, .35), transparent 30%),
+    linear-gradient(#05060f, #120d2b 45%, #2b0f3a 80%, #3b0f34);
+}
+#juego[data-escena="2"] .fondo::after {
+  height: 320px;
+  background-image: url('img/ciudad-cerca.svg');
+  background-size: 600px 320px;
+}
+#juego[data-escena="2"] .fondo::before {           /* lluvia */
+  background: repeating-linear-gradient(100deg, transparent 0 18px, rgba(170, 210, 255, .22) 18px 19px, transparent 19px 47px);
+  -webkit-mask: repeating-linear-gradient(transparent 0, #000 0 30px, transparent 30px 70px);
+          mask: repeating-linear-gradient(transparent 0, #000 0 30px, transparent 30px 70px);
+  animation: lluvia .45s linear infinite;
+}
+
+/* --- Nivel 3: El mundo sin agua --- */
+#juego[data-escena="3"] .fondo {
+  background:
+    radial-gradient(ellipse 60% 12% at 30% 45%, rgba(40, 15, 8, .5), transparent 70%),      /* humo */
+    url('img/ruinas-lejos.svg') 0 calc(100% - 85px) / 480px 260px repeat-x,
+    radial-gradient(circle at 30% 24%, #ffcf8a 0 20px, rgba(255, 140, 60, .5) 34px, transparent 100px),   /* sol */
+    linear-gradient(#120604, #3a140a 35%, #8a3414 70%, #c2592a 88%);
+}
+#juego[data-escena="3"] .fondo::after {
+  height: 360px;
+  background-image: url('img/ruinas-cerca.svg');
+  background-size: 600px 360px;
+}
+#juego[data-escena="3"] .fondo::before {           /* ceniza */
+  background:
+    radial-gradient(circle, rgba(200, 190, 180, .6) 0 1.5px, transparent 2.5px) 0 0 / 90px 110px,
+    radial-gradient(circle, rgba(255, 170, 90, .7) 0 1.2px, transparent 3px) 45px 60px / 160px 200px;
+  animation: ceniza 6s linear infinite;
+}
+
+/* ===== Animaciones del fondo ===== */
+@keyframes luciernagas { to { background-position: -150px 10px, -100px 120px; } }
+@keyframes parpadeo    { 50% { opacity: .4; } }
+@keyframes lluvia      { to { background-position: -20px 120px; } }
+@keyframes ceniza      { to { background-position: -90px 110px, -160px 260px; } }
+
+/* =====================================================
+   TUBOS
+   El JS crea dos .tubo por par: primero el de arriba y
+   luego el de abajo. Por eso :nth-child(odd) es el de
+   arriba y :nth-child(even) el de abajo.
+   ===================================================== */
+#mundo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.tubo {
+  position: absolute;
+  width: 70px;
+  border-left: 2px solid rgba(0, 0, 0, .6);
+  border-right: 2px solid rgba(0, 0, 0, .6);
+  box-shadow: 8px 0 18px rgba(0, 0, 0, .45);
+  /* Bosque: tubo de drenaje viejo con musgo */
+  background:
+    radial-gradient(ellipse 40% 10px at 25% 30px, #4f7a3a 0 70%, transparent 72%) 0 0 / 100% 150px,
+    repeating-linear-gradient(transparent 0 58px, rgba(0, 0, 0, .45) 58px 61px),
+    linear-gradient(90deg, #2c3430, #6f7d74 28%, #a3b0a6 38%, #5a665f 66%, #1e2522);
+}
+
+/* Boca del tubo (un poco más ancha) */
+.tubo::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  height: 26px;
+  border: 2px solid rgba(0, 0, 0, .65);
+  border-radius: 5px;
+  background: linear-gradient(90deg, #343e38, #7f8d84 28%, #b6c3b9 38%, #66736b 66%, #232b27);
+}
+.tubo:nth-child(odd)::before  { bottom: -2px; }    /* tubo de arriba: boca abajo */
+.tubo:nth-child(even)::before { top: -2px; }       /* tubo de abajo: boca arriba */
+
+/* Agua sucia que gotea del tubo de arriba */
+.tubo:nth-child(odd)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 20px;
+  margin-left: -4px;
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(#4a3416, #1e1408);
+  animation: gotear 1.6s ease-in infinite;
+}
+@keyframes gotear {
+  from { opacity: 1; transform: scaleY(.3); }
+  to   { opacity: 0; transform: translateY(30px); }
+}
+
+/* Ciudad: metal con anillos de neón */
+#juego[data-escena="2"] .tubo {
+  background:
+    repeating-linear-gradient(transparent 0 80px, #ff2bd6 80px 83px, transparent 83px 90px),
+    linear-gradient(90deg, #12152a, #4a5384 26%, #c8d0f0 36%, #3a4268 64%, #0b0d1c);
+  box-shadow: 8px 0 18px rgba(0, 0, 0, .45), 0 0 18px rgba(255, 43, 214, .35);
+}
+#juego[data-escena="2"] .tubo::before {
+  background:
+    linear-gradient(transparent 40%, #3cf3ff 40% 60%, transparent 60%),
+    linear-gradient(90deg, #1a1e38, #5a6398 26%, #dfe5ff 36%, #444d7a 64%, #0e1122);
+  box-shadow: 0 0 14px rgba(60, 243, 255, .6);
+}
+#juego[data-escena="2"] .tubo:nth-child(odd)::after {
+  background: #ff2bd6;
+  box-shadow: 0 0 10px #ff2bd6;
+}
+
+/* Mundo sin agua: tubo oxidado con residuo tóxico */
+#juego[data-escena="3"] .tubo {
+  background:
+    radial-gradient(circle at 30% 40px, #1a0905 0 5px, transparent 6px) 0 0 / 100% 130px,
+    radial-gradient(circle at 70% 100px, #1a0905 0 3px, transparent 4px) 0 0 / 100% 130px,
+    linear-gradient(90deg, #2a0f05, #8a3e18 26%, #c86a30 36%, #5a2810 66%, #1a0804);
+}
+#juego[data-escena="3"] .tubo::before {
+  background: linear-gradient(90deg, #3a1607, #9a4a20 26%, #d8803e 36%, #6a3014 66%, #200a04);
+}
+#juego[data-escena="3"] .tubo:nth-child(odd)::after {
+  background: #9dff3a;
+  box-shadow: 0 0 12px #9dff3a;
+}
+
+/* =====================================================
+   GOTA (sin animación)
+   El JS solo cambia "top". El dibujo está en ::before
+   (el cuerpo) y ::after (los ojos).
+   ===================================================== */
+#gota {
+  position: absolute;
+  left: 80px;
+  top: 250px;
+  width: 40px;
+  height: 40px;
+  z-index: 3;
+}
+#gota::before {                 /* cuerpo con punta hacia arriba */
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 0 50% 50% 50%;
+  transform: rotate(45deg);     /* es la forma fija, no se mueve */
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .9) 0 8%, transparent 14%),
+    radial-gradient(circle at 40% 40%, #5fd3ff, #0a6fb8 70%, #063a63);
+  box-shadow:
+    0 0 18px rgba(95, 211, 255, .7),
+    0 0 40px rgba(95, 211, 255, .3);
+}
+#gota::after {                  /* ojos */
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 20px;
+  width: 5px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 9px 0 0 #fff, 0 0 6px #fff, 9px 0 6px #fff;   /* el segundo ojo y su brillo */
+}
+
+/* =====================================================
+   SUELO (sus dibujos avanzan)
+   ===================================================== */
+.suelo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;                  /* igual que SUELO en el JS */
+  z-index: 3;
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, .4);
+  background:
+    url('img/bosque-pasto.svg') 0 0 / 60px 26px repeat-x,
+    radial-gradient(ellipse 9px 5px at 15px 45px, #3a2a1c 98%, transparent) 0 0 / 60px 90px,
+    linear-gradient(transparent 0 20px, #24331b 20px 24px, #2a1d12 24px, #120b06);
+  animation: avanzar .4s linear infinite;
+}
+#juego[data-escena="2"] .suelo {
+  background:
+    linear-gradient(90deg, #ffd35a 0 30px, transparent 30px) 0 46px / 60px 4px repeat-x,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 12px) 0 0 / 60px 100%,
+    linear-gradient(#ff2bd6 0 3px, #2a2850 3px 12px, #15142a 12px, #07060f);
+  box-shadow: 0 -2px 24px rgba(255, 43, 214, .55);
+}
+#juego[data-escena="3"] .suelo {
+  background:
+    url('img/grietas.svg') 0 10px / 60px 80px,
+    linear-gradient(#6a3418 0 6px, #4a2210 6px, #1a0905);
+  box-shadow: 0 -6px 24px rgba(255, 122, 47, .3);
+}
+
+@keyframes avanzar {
+  to { background-position-x: -60px; }
+}
+
+/* =====================================================
+   TEXTOS Y PANTALLAS
+   ===================================================== */
+/* Nivel (arriba) */
+#puntos {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04));
+  border: 1px solid rgba(255, 255, 255, .15);
+  backdrop-filter: blur(8px);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+/* Pantalla de inicio / fin */
+#pantalla {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 30px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .35), rgba(0, 0, 0, .85));
+  backdrop-filter: blur(3px);
+  z-index: 6;
+}
+
+#titulo {
+  font-size: 54px;
+  line-height: 1;
+  background: linear-gradient(#fff, #5fd3ff 60%, #0a6fb8);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px rgba(95, 211, 255, .6));
+}
+
+#estatus {
+  font-size: 26px;
+  text-transform: uppercase;
+  color: #e9ffd0;
+  text-shadow: 0 0 20px rgba(157, 255, 58, .6);
+}
+
+#consejo {
+  max-width: 290px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+#consejo:not(:empty) {            /* solo se ve la cajita si hay consejo */
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(95, 211, 255, .1);
+  border: 1px solid rgba(95, 211, 255, .3);
+}
+#consejo:not(:empty)::before {
+  content: '💧 Sabías que… ';
+  font-weight: 700;
+  color: #5fd3ff;
+}
+
+#texto {
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: .85;
+}
+
+#boton {
+  padding: 13px 40px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(#bff0ff, #5fd3ff 55%, #2aa3e0);
+  box-shadow: 0 6px 0 #0a5d93, 0 10px 30px rgba(95, 211, 255, .5);
+  color: #031a2b;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#boton:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #0a5d93;
+}
+
+/* Ocultar la pantalla (lleva #pantalla porque un id le gana a una clase) */
+#pantalla.oculta {
+  display: none;
+}
